@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>動詞マスター</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0e0e12; --surface:#16161e; --surface2:#1e1e2a; --border:rgba(255,255,255,0.08);
+  --border2:rgba(255,255,255,0.15); --text:#e8e8f0; --text2:#9090a8; --text3:#5a5a72;
+  --accent:#7c6ff7; --accent2:#a89ff9; --accent-glow:rgba(124,111,247,0.2);
+  --green:#4caf82; --green-bg:rgba(76,175,130,0.12); --red:#e05a6a; --red-bg:rgba(224,90,106,0.12);
+  --amber:#e8a94a; --amber-bg:rgba(232,169,74,0.12); --teal:#4ab8c8;
+  --bg-grad1:rgba(124,111,247,0.08); --bg-grad2:rgba(74,184,200,0.06);
+  --radius:14px; --radius-sm:8px;
+}
+:root.light {
+  --bg:#fafaf8; --surface:#ffffff; --surface2:#f4f4f0; --border:rgba(20,20,40,0.08);
+  --border2:rgba(20,20,40,0.18); --text:#1a1a24; --text2:#52526a; --text3:#9090a0;
+  --accent:#6358d8; --accent2:#7c6ff7; --accent-glow:rgba(99,88,216,0.12);
+  --green:#2f9d6a; --green-bg:rgba(47,157,106,0.1); --red:#d94a5c; --red-bg:rgba(217,74,92,0.1);
+  --amber:#d49034; --amber-bg:rgba(212,144,52,0.1); --teal:#2c9aaa;
+  --bg-grad1:rgba(99,88,216,0.07); --bg-grad2:rgba(44,154,170,0.05);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Outfit','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background-color .25s ease,color .25s ease;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 60% 40% at 20% 10%,var(--bg-grad1) 0%,transparent 60%),
+             radial-gradient(ellipse 40% 30% at 80% 80%,var(--bg-grad2) 0%,transparent 50%);}
+
+/* TOP NAV */
+.top-nav{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:0;}
+.top-logo{font-family:'Noto Sans JP',sans-serif;font-size:16px;font-weight:700;color:var(--accent2);margin-right:28px;padding:16px 0;white-space:nowrap;}
+.top-tab{font-size:13px;font-weight:500;padding:18px 16px 16px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+.top-tab:hover{color:var(--text2);}
+.top-tab.active{color:var(--accent2);border-bottom-color:var(--accent);}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.day-badge{font-size:12px;font-weight:500;padding:4px 10px;border-radius:20px;background:var(--accent-glow);border:1px solid var(--accent);color:var(--accent);}
+.theme-btn{background:transparent;border:1px solid var(--border2);width:32px;height:32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;padding:0;transition:all .2s;color:var(--text2);}
+.theme-btn:hover{border-color:var(--accent);background:var(--accent-glow);}
+.theme-icon-light{display:none;}
+:root.light .theme-icon-dark{display:none;}
+:root.light .theme-icon-light{display:inline;}
+
+/* PAGES */
+.page-wrap{display:none;position:relative;z-index:1;}
+.page-wrap.active{display:block;}
+
+/* ── STUDY PAGE ── */
+.app{max-width:860px;margin:0 auto;padding:28px 16px 60px;}
+.settings{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:20px;overflow:hidden;}
+.settings-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;user-select:none;gap:12px;}
+.settings-header:hover{background:var(--surface2);}
+.settings-summary{font-size:12px;color:var(--text2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.settings-summary .sep{color:var(--text3);margin:0 6px;}
+.settings-toggle{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;flex-shrink:0;}
+.chevron{display:inline-block;font-size:10px;transition:transform .2s;color:var(--text3);}
+.settings.collapsed .chevron{transform:rotate(-90deg);}
+.settings-body{padding:0 16px 16px;}
+.settings.collapsed .settings-body{display:none;}
+.settings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-top:8px;border-top:1px solid var(--border);}
+.setting-group label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:8px;}
+.chip-group{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{font-size:12px;font-weight:500;padding:5px 12px;border-radius:20px;border:1px solid var(--border2);color:var(--text2);background:transparent;cursor:pointer;transition:all .15s;}
+.chip:hover{border-color:var(--accent);color:var(--accent2);}
+.chip.active{background:var(--accent-glow);border-color:var(--accent);color:var(--accent2);}
+.mode-toggle{display:flex;background:var(--surface2);border-radius:10px;padding:4px;border:1px solid var(--border);margin-bottom:20px;width:fit-content;}
+.mode-btn{font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;padding:8px 20px;border-radius:7px;border:none;cursor:pointer;color:var(--text2);background:transparent;transition:all .2s;}
+.mode-btn.active{background:var(--accent);color:#fff;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:16px;}
+.card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;}
+.verb-main{display:flex;align-items:baseline;gap:10px;}
+.verb-kanji{font-family:'Noto Sans JP',sans-serif;font-size:42px;font-weight:700;color:var(--text);line-height:1;}
+.verb-reading{font-family:'Noto Sans JP',sans-serif;font-size:16px;color:var(--text2);}
+.verb-meaning{font-size:17px;color:var(--text);margin-top:8px;font-weight:400;}
+.verb-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+.group-tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;letter-spacing:.05em;}
+.g1{background:rgba(232,169,74,.15);color:var(--amber);border:1px solid rgba(232,169,74,.3);}
+.g2{background:rgba(76,175,130,.15);color:var(--green);border:1px solid rgba(76,175,130,.3);}
+.g3{background:rgba(74,184,200,.15);color:var(--teal);border:1px solid rgba(74,184,200,.3);}
+.nav-dots{display:flex;gap:4px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border2);transition:background .2s;}
+.dot.active{background:var(--accent);}
+.dot.done{background:var(--green);}
+.conj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.conj-item{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;}
+.conj-label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.06em;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.conj-stage{font-size:10px;padding:1px 6px;border-radius:4px;}
+.s1{background:rgba(124,111,247,.15);color:var(--accent2);}
+.s2{background:rgba(232,169,74,.15);color:var(--amber);}
+.s3{background:rgba(76,175,130,.15);color:var(--green);}
+.conj-jp{font-family:'Noto Sans JP',sans-serif;font-size:20px;font-weight:500;color:var(--text);margin-bottom:2px;}
+.conj-kr{font-size:12px;color:var(--text3);}
+.nav-row{display:flex;align-items:center;justify-content:space-between;margin-top:16px;}
+.nav-btn{font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;padding:10px 20px;border-radius:var(--radius-sm);border:1px solid var(--border2);color:var(--text2);background:transparent;cursor:pointer;transition:all .15s;}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.nav-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.nav-btn.primary:hover{background:var(--accent2);}
+.verb-counter{font-size:13px;color:var(--text3);}
+.quiz-question{text-align:center;margin-bottom:28px;}
+.quiz-form-label{font-size:13px;font-weight:600;color:var(--accent2);margin-bottom:4px;}
+.quiz-kr{font-size:32px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.quiz-hint{font-size:12px;color:var(--text3);}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.choice{font-family:'Noto Sans JP','Outfit',sans-serif;font-size:20px;font-weight:500;padding:18px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text);cursor:pointer;text-align:center;transition:all .15s;position:relative;}
+.choice-num{position:absolute;top:6px;left:8px;font-family:'Outfit',sans-serif;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:0;background:var(--bg);padding:1px 5px;border-radius:8px;border:1px solid var(--border);}
+.choice:hover:not(:disabled){border-color:var(--accent);color:var(--accent2);background:var(--accent-glow);}
+.choice.correct{border-color:var(--green);background:var(--green-bg);color:var(--green);}
+.choice.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red);}
+.choice:disabled{cursor:default;}
+.quiz-result{text-align:center;margin-top:16px;font-size:14px;font-weight:500;min-height:24px;}
+.quiz-result.correct{color:var(--green);}
+.quiz-result.wrong{color:var(--red);}
+.score-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
+.score-item{display:flex;align-items:center;gap:5px;font-size:12px;}
+.score-dot{width:8px;height:8px;border-radius:50%;}
+.score-dot.c{background:var(--green);}
+.score-dot.w{background:var(--red);}
+.round-badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--accent-glow);border:1px solid var(--accent);color:var(--accent);margin-left:auto;}
+.complete-card{text-align:center;padding:48px 28px;}
+.complete-emoji{font-size:48px;margin-bottom:16px;}
+.complete-title{font-size:24px;font-weight:600;color:var(--text);margin-bottom:8px;}
+.complete-sub{font-size:14px;color:var(--text2);margin-bottom:28px;line-height:1.7;}
+.complete-stats{display:flex;justify-content:center;gap:32px;margin-bottom:28px;}
+.cstat{text-align:center;}
+.cstat-val{font-size:28px;font-weight:600;}
+.cstat-label{font-size:12px;color:var(--text3);margin-top:2px;}
+.cstat.green .cstat-val{color:var(--green);}
+.cstat.red .cstat-val{color:var(--red);}
+.cstat.accent .cstat-val{color:var(--accent2);}
+.kbd-hint{text-align:center;font-size:11px;color:var(--text3);margin-top:14px;letter-spacing:.03em;}
+.empty{text-align:center;padding:40px;color:var(--text3);}
+.empty-big{font-size:32px;margin-bottom:8px;}
+
+/* ── BANK PAGE ── */
+.bank-wrap{max-width:1000px;margin:0 auto;padding:28px 20px 60px;}
+.bank-section{margin-bottom:32px;}
+.sec-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.sec-sub{font-size:12px;color:var(--text3);margin-bottom:16px;}
+.bcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:12px;}
+.bcard-title{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:12px;}
+.upload-zone{border:1.5px dashed var(--border2);border-radius:var(--radius);padding:32px;text-align:center;cursor:pointer;transition:all .2s;}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:var(--accent-glow);}
+input[type=file]{display:none;}
+.ctrl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.ctrl-label{font-size:12px;color:var(--text3);white-space:nowrap;}
+.sel{font-family:'Outfit',sans-serif;font-size:12px;font-weight:500;padding:6px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text);cursor:pointer;outline:none;}
+.btn{font-family:'Outfit',sans-serif;font-size:12px;font-weight:500;padding:7px 16px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.btn:hover{border-color:var(--accent);color:var(--accent2);}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn.primary:hover{background:var(--accent2);}
+.btn.danger{border-color:rgba(224,90,106,.3);color:var(--red);}
+.btn.danger:hover{background:var(--red-bg);}
+.btn.success{border-color:rgba(76,175,130,.3);color:var(--green);}
+.btn.success:hover{background:var(--green-bg);}
+.tinput{font-family:'Outfit',sans-serif;font-size:13px;padding:7px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text);outline:none;}
+.tinput:focus{border-color:var(--accent);}
+.tinput::placeholder{color:var(--text3);}
+.tbl-wrap{overflow-x:auto;}
+table.bt{width:100%;border-collapse:collapse;font-size:12px;}
+table.bt th{text-align:left;padding:8px 10px;color:var(--text3);font-weight:600;font-size:10px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border2);}
+table.bt td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle;}
+table.bt tr:last-child td{border-bottom:none;}
+table.bt tr:hover td{background:var(--surface2);}
+.tdjp{font-family:'Noto Sans JP',sans-serif;font-size:15px;color:var(--text);}
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;}
+.bn5{background:rgba(76,175,130,.15);color:var(--green);}
+.bn4{background:rgba(74,184,200,.15);color:var(--teal);}
+.bn3{background:rgba(124,111,247,.15);color:var(--accent2);}
+.bn2{background:rgba(232,169,74,.15);color:var(--amber);}
+.bn1{background:rgba(224,90,106,.15);color:var(--red);}
+.bg1{background:rgba(232,169,74,.12);color:var(--amber);}
+.bg2{background:rgba(76,175,130,.12);color:var(--green);}
+.bg3{background:rgba(74,184,200,.12);color:var(--teal);}
+.bok{background:rgba(76,175,130,.12);color:var(--green);}
+.bpart{background:rgba(232,169,74,.12);color:var(--amber);}
+.bnone{background:rgba(224,90,106,.12);color:var(--red);}
+.fdots{display:flex;gap:2px;flex-wrap:wrap;}
+.fd{width:7px;height:7px;border-radius:2px;}
+.fd.on{background:var(--green);}
+.fd.off{background:var(--border2);}
+.spinner{display:inline-block;width:11px;height:11px;border:1.5px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.stat-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.stchip{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 18px;text-align:center;}
+.stchip-val{font-size:20px;font-weight:600;color:var(--text);}
+.stchip-lbl{font-size:11px;color:var(--text3);margin-top:2px;}
+.ai-item{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:6px;font-size:12px;}
+.ais{font-size:10px;font-weight:600;padding:2px 7px;border-radius:8px;white-space:nowrap;}
+.ais-p{background:var(--amber-bg);color:var(--amber);}
+.ais-l{background:var(--accent-glow);color:var(--accent2);}
+.ais-d{background:var(--green-bg);color:var(--green);}
+.code-area{width:100%;height:200px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text2);font-family:monospace;font-size:11px;padding:12px;outline:none;resize:vertical;margin-top:8px;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;}
+.overlay.show{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:26px;max-width:540px;width:92%;max-height:78vh;display:flex;flex-direction:column;}
+.modal-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.modal-sub{font-size:12px;color:var(--text3);margin-bottom:14px;}
+.modal-body{flex:1;overflow-y:auto;margin-bottom:14px;}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;}
+.sync-indicator{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;background:var(--surface);border:1px solid var(--border2);cursor:pointer;font-size:11px;color:var(--text2);transition:all .15s;user-select:none;}
+.sync-indicator:hover{border-color:var(--accent);color:var(--text);}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);transition:background .2s;}
+.sync-indicator.ok .sync-dot{background:var(--green);box-shadow:0 0 6px var(--green);}
+.sync-indicator.syncing .sync-dot{background:var(--amber);animation:pulse 1s infinite;}
+.sync-indicator.error .sync-dot{background:var(--red);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.form-row{margin-bottom:14px;}
+.form-label{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.form-input{width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:14px;font-family:inherit;}
+.form-input:focus{outline:none;border-color:var(--accent);}
+.form-hint{font-size:11px;color:var(--text3);margin-top:4px;}
+.sync-status{font-size:12px;padding:10px 12px;border-radius:var(--radius-sm);margin-top:6px;display:none;}
+.sync-status.show{display:block;}
+.sync-status.ok{background:var(--green-bg);color:var(--green);}
+.sync-status.error{background:var(--red-bg);color:var(--red);}
+@media(max-width:600px){
+  .top-nav{padding:0 14px;}
+  .top-logo{font-size:14px;margin-right:14px;}
+  .top-tab{padding:14px 10px 12px;font-size:12px;}
+  .app{padding:14px 12px 50px;}
+  .settings{margin-bottom:14px;}
+  .settings-header{padding:10px 14px;}
+  .settings-body{padding:0 14px 12px;}
+  .settings-grid{grid-template-columns:1fr;gap:10px;padding-top:6px;}
+  .conj-grid{grid-template-columns:1fr;}
+  .choices{grid-template-columns:1fr;}
+  .verb-kanji{font-size:32px;}
+  .verb-meaning{font-size:15px;}
+  .quiz-kr{font-size:24px;}
+  .quiz-question{margin-bottom:18px;}
+  .card{padding:18px;}
+  .card-header{flex-direction:column;gap:10px;align-items:flex-start;margin-bottom:18px;}
+  .verb-meta{align-items:flex-start;flex-direction:row;gap:10px;}
+  .mode-toggle{margin-bottom:14px;}
+  .complete-stats{gap:18px;}
+  .cstat-val{font-size:24px;}
+  .bank-wrap{padding:18px 12px 50px;}
+  .ctrl-row{gap:6px;}
+  .stchip{padding:8px 14px;}
+}
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <span class="top-logo">動詞マスター</span>
+  <span class="top-tab active" data-tab="study" onclick="switchTab('study')">학습</span>
+  <span class="top-tab" data-tab="bank" onclick="switchTab('bank')">문제은행</span>
+  <div class="top-right">
+    <span class="sync-indicator" id="sync-indicator" onclick="openSyncModal()" title="동기화 설정">
+      <span class="sync-dot" id="sync-dot"></span>
+      <span class="sync-text" id="sync-text">설정</span>
+    </span>
+    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" aria-label="테마 전환" title="테마 전환">
+      <span class="theme-icon-dark">🌙</span>
+      <span class="theme-icon-light">☀️</span>
+    </button>
+    <span class="day-badge" id="day-badge">Day 1</span>
+  </div>
+</nav>
+
+<!-- ══ STUDY PAGE ══ -->
+<div class="page-wrap active" id="tab-study">
+<div class="app">
+  <div class="settings collapsed" id="settings-card">
+    <div class="settings-header" onclick="toggleSettings()">
+      <div class="settings-summary" id="settings-summary"></div>
+      <div class="settings-toggle">
+        <span class="settings-toggle-text">설정</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="settings-body">
+      <div class="settings-grid">
+        <div class="setting-group">
+          <label>동사 그룹</label>
+          <div class="chip-group">
+            <div class="chip active" data-val="1" onclick="toggleChip(this,'group')">1그룹</div>
+            <div class="chip active" data-val="2" onclick="toggleChip(this,'group')">2그룹</div>
+            <div class="chip active" data-val="3" onclick="toggleChip(this,'group')">3그룹</div>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>활용형 단계</label>
+          <div class="chip-group">
+            <div class="chip active" data-val="1" onclick="toggleChip(this,'stage')">1단계</div>
+            <div class="chip" data-val="2" onclick="toggleChip(this,'stage')">2단계</div>
+            <div class="chip" data-val="3" onclick="toggleChip(this,'stage')">3단계</div>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>JLPT 레벨</label>
+          <div class="chip-group">
+            <div class="chip active" data-val="N5" onclick="toggleChip(this,'level')">N5</div>
+            <div class="chip" data-val="N4" onclick="toggleChip(this,'level')">N4</div>
+            <div class="chip" data-val="N3" onclick="toggleChip(this,'level')">N3</div>
+            <div class="chip" data-val="N2" onclick="toggleChip(this,'level')">N2</div>
+            <div class="chip" data-val="N1" onclick="toggleChip(this,'level')">N1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mode-toggle">
+    <button class="mode-btn active" onclick="setMode('study')">공부 모드</button>
+    <button class="mode-btn" onclick="setMode('quiz')">퀴즈 모드</button>
+  </div>
+  <div class="score-row" id="score-row" style="display:none">
+    <div class="score-item"><div class="score-dot c"></div><span id="score-c">0</span> 정답</div>
+    <div class="score-item"><div class="score-dot w"></div><span id="score-w">0</span> 오답</div>
+    <div class="score-item" style="color:var(--text3)">총 <span id="score-t">0</span>문제</div>
+    <span class="round-badge" id="round-badge">라운드 1</span>
+  </div>
+  <div id="main-card"></div>
+  <div class="nav-row" id="nav-row">
+    <button class="nav-btn" onclick="prevVerb()">← 이전</button>
+    <span class="verb-counter" id="verb-counter"></span>
+    <button class="nav-btn primary" onclick="nextVerb()">다음 →</button>
+  </div>
+  <div class="kbd-hint" id="kbd-hint">키보드: ← → 로 이동, Space 다음</div>
+</div>
+</div>
+
+<!-- ══ BANK PAGE ══ -->
+<div class="page-wrap" id="tab-bank">
+<div class="bank-wrap">
+
+  <div class="bank-section">
+    <div class="sec-title">동사 가져오기</div>
+    <div class="sec-sub">Anki → 파일 → 내보내기 → 텍스트(.txt) 로 저장한 파일을 올리세요.</div>
+    <div class="bcard">
+      <div class="upload-zone" id="upload-zone"
+           onclick="document.getElementById('csv-input').click()"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="handleDrop(event)">
+        <div style="font-size:26px;margin-bottom:8px">📂</div>
+        <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:3px">CSV / TXT 파일 업로드</div>
+        <div style="font-size:12px;color:var(--text3)">클릭하거나 드래그해서 파일을 올려주세요</div>
+      </div>
+      <input type="file" id="csv-input" accept=".csv,.txt" onchange="handleFile(event)">
+    </div>
+
+    <div class="bcard" id="preview-card" style="display:none">
+      <div class="bcard-title">파싱 결과 미리보기</div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">JLPT 레벨</span>
+        <select class="sel" id="import-level" onchange="reparseLevel()">
+          <option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option>
+        </select>
+      </div>
+      <div class="stat-chips" id="preview-stats"></div>
+      <div id="ai-fill-sec" style="display:none;margin-bottom:12px">
+        <div style="font-size:12px;color:var(--amber);font-weight:600;margin-bottom:8px">⚠ 활용형이 없는 동사 — AI 보완 필요</div>
+        <div id="ai-fill-rows"></div>
+        <button class="btn primary" style="margin-top:8px" onclick="runAiFill()">AI로 활용형 자동 생성</button>
+      </div>
+      <div class="tbl-wrap">
+        <table class="bt">
+          <thead><tr><th>단어</th><th>읽기</th><th>뜻</th><th>그룹</th><th>활용형</th><th>상태</th></tr></thead>
+          <tbody id="preview-tbody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+        <button class="btn" onclick="clearPreview()">취소</button>
+        <button class="btn primary" onclick="openConfirm()">추가하기</button>
+      </div>
+    </div>
+
+    <div class="bcard">
+      <div class="bcard-title">직접 추가 (AI 활용형 자동 생성)</div>
+      <div class="ctrl-row">
+        <input class="tinput" id="add-kanji" placeholder="한자 (食べる)" style="width:130px">
+        <input class="tinput" id="add-reading" placeholder="읽기 (たべる)" style="width:130px">
+        <input class="tinput" id="add-meaning" placeholder="뜻 (먹다)" style="width:120px">
+        <select class="sel" id="add-group"><option value="2">2그룹</option><option value="1">1그룹</option><option value="3">3그룹</option></select>
+        <select class="sel" id="add-level"><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option></select>
+        <button class="btn primary" onclick="addSingle()">생성 후 추가</button>
+      </div>
+      <div id="add-status" style="font-size:12px;color:var(--text3)"></div>
+    </div>
+  </div>
+
+  <div class="bank-section">
+    <div class="sec-title">저장된 동사 목록</div>
+    <div class="ctrl-row">
+      <input class="tinput" id="bank-search" placeholder="검색 (한자·읽기·뜻)" oninput="renderBankTable()" style="flex:1;max-width:260px">
+      <select class="sel" id="bank-lv" onchange="renderBankTable()"><option value="">전체 레벨</option><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option></select>
+      <select class="sel" id="bank-gr" onchange="renderBankTable()"><option value="">전체 그룹</option><option value="1">1그룹</option><option value="2">2그룹</option><option value="3">3그룹</option></select>
+      <button class="btn danger" onclick="clearAllVerbs()">전체 삭제</button>
+    </div>
+    <div class="bcard" style="padding:0;overflow:hidden">
+      <div class="tbl-wrap">
+        <table class="bt">
+          <thead><tr><th>단어</th><th>읽기</th><th>뜻</th><th>그룹·레벨</th><th>활용</th><th>출제</th><th>정답</th><th>오답</th><th></th></tr></thead>
+          <tbody id="bank-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="bank-section">
+    <div class="sec-title">내보내기 / 불러오기</div>
+    <div class="bcard">
+      <div class="ctrl-row" style="margin-bottom:10px">
+        <button class="btn success" onclick="exportJSON()">JSON 저장</button>
+        <button class="btn" onclick="document.getElementById('json-input').click()">JSON 불러오기</button>
+        <input type="file" id="json-input" accept=".json" onchange="importJSON(event)">
+        <span style="font-size:12px;color:var(--text3)">저장된 동사 <span id="bank-count">0</span>개</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:10px">아래 코드를 이 파일의 <code style="background:var(--surface2);padding:1px 5px;border-radius:3px">const BUILTIN_VERBS</code> 부분에 붙여넣으면 내장 동사로 저장돼요.</div>
+      <div class="ctrl-row">
+        <button class="btn primary" onclick="generateCode()">코드 생성</button>
+        <button class="btn" id="copy-btn" style="display:none" onclick="copyCode()">복사</button>
+      </div>
+      <textarea class="code-area" id="code-output" style="display:none" readonly></textarea>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="confirm-overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-sub" id="modal-sub"></div>
+    <div class="modal-body"><div id="modal-body"></div></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">취소</button>
+      <button class="btn primary" id="modal-ok" onclick="doImport()">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sync Settings Modal -->
+<div class="overlay" id="sync-overlay">
+  <div class="modal">
+    <div class="modal-title">GitHub 동기화 설정</div>
+    <div class="modal-sub">repo의 verbs.json에 데이터를 저장합니다. 토큰은 이 기기에만 저장돼요.</div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label class="form-label">GitHub 사용자명</label>
+        <input class="form-input" id="sync-owner" placeholder="예: octocat">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Repository 이름</label>
+        <input class="form-input" id="sync-repo" placeholder="예: japanese-verb">
+      </div>
+      <div class="form-row">
+        <label class="form-label">파일 경로</label>
+        <input class="form-input" id="sync-path" placeholder="verbs.json" value="verbs.json">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Branch</label>
+        <input class="form-input" id="sync-branch" placeholder="main" value="main">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Personal Access Token</label>
+        <input class="form-input" id="sync-token" type="password" placeholder="github_pat_...">
+        <div class="form-hint">contents: read &amp; write 권한 필요</div>
+      </div>
+      <div class="sync-status" id="sync-status"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="disableSync()" id="sync-disable-btn" style="margin-right:auto">비활성화</button>
+      <button class="btn" onclick="closeSyncModal()">닫기</button>
+      <button class="btn primary" onclick="saveSyncSettings()">저장 & 연결</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// 동사 추가 가이드 — BUILTIN_VERBS 에 아래 형식으로 추가:
+// { kanji:'食べる', reading:'たべる', meaning:'먹다', group:2, level:'N5',
+//   conj:{ masu:'食べます', nai:'食べない', te:'食べて', ta:'食べた',
+//          you:'食べよう', dekiru:'食べられる', ba:'食べれば',
+//          reru:'食べられる', saseru:'食べさせる', meiro:'食べろ',
+//          saserareru:'食べさせられる' } },
+// ══════════════════════════════════════════════════════════════════
+const BUILTIN_VERBS=[
+  {kanji:'書く',reading:'かく',meaning:'쓰다',group:1,level:'N5',conj:{masu:'書きます',nai:'書かない',te:'書いて',ta:'書いた',you:'書こう',dekiru:'書ける',ba:'書けば',reru:'書かれる',saseru:'書かせる',meiro:'書け',saserareru:'書かせられる'}},
+  {kanji:'飲む',reading:'のむ',meaning:'마시다',group:1,level:'N5',conj:{masu:'飲みます',nai:'飲まない',te:'飲んで',ta:'飲んだ',you:'飲もう',dekiru:'飲める',ba:'飲めば',reru:'飲まれる',saseru:'飲ませる',meiro:'飲め',saserareru:'飲ませられる'}},
+  {kanji:'話す',reading:'はなす',meaning:'말하다',group:1,level:'N5',conj:{masu:'話します',nai:'話さない',te:'話して',ta:'話した',you:'話そう',dekiru:'話せる',ba:'話せば',reru:'話される',saseru:'話させる',meiro:'話せ',saserareru:'話させられる'}},
+  {kanji:'聞く',reading:'きく',meaning:'듣다/묻다',group:1,level:'N5',conj:{masu:'聞きます',nai:'聞かない',te:'聞いて',ta:'聞いた',you:'聞こう',dekiru:'聞ける',ba:'聞けば',reru:'聞かれる',saseru:'聞かせる',meiro:'聞け',saserareru:'聞かせられる'}},
+  {kanji:'行く',reading:'いく',meaning:'가다',group:1,level:'N5',conj:{masu:'行きます',nai:'行かない',te:'行って',ta:'行った',you:'行こう',dekiru:'行ける',ba:'行けば',reru:'行かれる',saseru:'行かせる',meiro:'行け',saserareru:'行かせられる'}},
+  {kanji:'帰る',reading:'かえる',meaning:'돌아가다',group:1,level:'N5',conj:{masu:'帰ります',nai:'帰らない',te:'帰って',ta:'帰った',you:'帰ろう',dekiru:'帰れる',ba:'帰れば',reru:'帰られる',saseru:'帰らせる',meiro:'帰れ',saserareru:'帰らせられる'}},
+  {kanji:'買う',reading:'かう',meaning:'사다',group:1,level:'N5',conj:{masu:'買います',nai:'買わない',te:'買って',ta:'買った',you:'買おう',dekiru:'買える',ba:'買えば',reru:'買われる',saseru:'買わせる',meiro:'買え',saserareru:'買わせられる'}},
+  {kanji:'読む',reading:'よむ',meaning:'읽다',group:1,level:'N5',conj:{masu:'読みます',nai:'読まない',te:'読んで',ta:'読んだ',you:'読もう',dekiru:'読める',ba:'読めば',reru:'読まれる',saseru:'読ませる',meiro:'読め',saserareru:'読ませられる'}},
+  {kanji:'待つ',reading:'まつ',meaning:'기다리다',group:1,level:'N5',conj:{masu:'待ちます',nai:'待たない',te:'待って',ta:'待った',you:'待とう',dekiru:'待てる',ba:'待てば',reru:'待たれる',saseru:'待たせる',meiro:'待て',saserareru:'待たせられる'}},
+  {kanji:'乗る',reading:'のる',meaning:'타다',group:1,level:'N5',conj:{masu:'乗ります',nai:'乗らない',te:'乗って',ta:'乗った',you:'乗ろう',dekiru:'乗れる',ba:'乗れば',reru:'乗られる',saseru:'乗らせる',meiro:'乗れ',saserareru:'乗らせられる'}},
+  {kanji:'食べる',reading:'たべる',meaning:'먹다',group:2,level:'N5',conj:{masu:'食べます',nai:'食べない',te:'食べて',ta:'食べた',you:'食べよう',dekiru:'食べられる',ba:'食べれば',reru:'食べられる',saseru:'食べさせる',meiro:'食べろ',saserareru:'食べさせられる'}},
+  {kanji:'見る',reading:'みる',meaning:'보다',group:2,level:'N5',conj:{masu:'見ます',nai:'見ない',te:'見て',ta:'見た',you:'見よう',dekiru:'見られる',ba:'見れば',reru:'見られる',saseru:'見させる',meiro:'見ろ',saserareru:'見させられる'}},
+  {kanji:'起きる',reading:'おきる',meaning:'일어나다',group:2,level:'N5',conj:{masu:'起きます',nai:'起きない',te:'起きて',ta:'起きた',you:'起きよう',dekiru:'起きられる',ba:'起きれば',reru:'起きられる',saseru:'起きさせる',meiro:'起きろ',saserareru:'起きさせられる'}},
+  {kanji:'寝る',reading:'ねる',meaning:'자다',group:2,level:'N5',conj:{masu:'寝ます',nai:'寝ない',te:'寝て',ta:'寝た',you:'寝よう',dekiru:'寝られる',ba:'寝れば',reru:'寝られる',saseru:'寝させる',meiro:'寝ろ',saserareru:'寝させられる'}},
+  {kanji:'教える',reading:'おしえる',meaning:'가르치다',group:2,level:'N5',conj:{masu:'教えます',nai:'教えない',te:'教えて',ta:'教えた',you:'教えよう',dekiru:'教えられる',ba:'教えれば',reru:'教えられる',saseru:'教えさせる',meiro:'教えろ',saserareru:'教えさせられる'}},
+  {kanji:'覚える',reading:'おぼえる',meaning:'외우다',group:2,level:'N5',conj:{masu:'覚えます',nai:'覚えない',te:'覚えて',ta:'覚えた',you:'覚えよう',dekiru:'覚えられる',ba:'覚えれば',reru:'覚えられる',saseru:'覚えさせる',meiro:'覚えろ',saserareru:'覚えさせられる'}},
+  {kanji:'忘れる',reading:'わすれる',meaning:'잊다',group:2,level:'N5',conj:{masu:'忘れます',nai:'忘れない',te:'忘れて',ta:'忘れた',you:'忘れよう',dekiru:'忘れられる',ba:'忘れれば',reru:'忘れられる',saseru:'忘れさせる',meiro:'忘れろ',saserareru:'忘れさせられる'}},
+  {kanji:'着る',reading:'きる',meaning:'입다',group:2,level:'N5',conj:{masu:'着ます',nai:'着ない',te:'着て',ta:'着た',you:'着よう',dekiru:'着られる',ba:'着れば',reru:'着られる',saseru:'着させる',meiro:'着ろ',saserareru:'着させられる'}},
+  {kanji:'する',reading:'する',meaning:'하다',group:3,level:'N5',conj:{masu:'します',nai:'しない',te:'して',ta:'した',you:'しよう',dekiru:'できる',ba:'すれば',reru:'される',saseru:'させる',meiro:'しろ',saserareru:'させられる'}},
+  {kanji:'来る',reading:'くる',meaning:'오다',group:3,level:'N5',conj:{masu:'来ます',nai:'来ない',te:'来て',ta:'来た',you:'来よう',dekiru:'来られる',ba:'来れば',reru:'来られる',saseru:'来させる',meiro:'来い',saserareru:'来させられる'}},
+  {kanji:'考える',reading:'かんがえる',meaning:'생각하다',group:2,level:'N4',conj:{masu:'考えます',nai:'考えない',te:'考えて',ta:'考えた',you:'考えよう',dekiru:'考えられる',ba:'考えれば',reru:'考えられる',saseru:'考えさせる',meiro:'考えろ',saserareru:'考えさせられる'}},
+  {kanji:'続ける',reading:'つづける',meaning:'계속하다',group:2,level:'N4',conj:{masu:'続けます',nai:'続けない',te:'続けて',ta:'続けた',you:'続けよう',dekiru:'続けられる',ba:'続ければ',reru:'続けられる',saseru:'続けさせる',meiro:'続けろ',saserareru:'続けさせられる'}},
+  {kanji:'決める',reading:'きめる',meaning:'결정하다',group:2,level:'N4',conj:{masu:'決めます',nai:'決めない',te:'決めて',ta:'決めた',you:'決めよう',dekiru:'決められる',ba:'決めれば',reru:'決められる',saseru:'決めさせる',meiro:'決めろ',saserareru:'決めさせられる'}},
+  {kanji:'遊ぶ',reading:'あそぶ',meaning:'놀다',group:1,level:'N4',conj:{masu:'遊びます',nai:'遊ばない',te:'遊んで',ta:'遊んだ',you:'遊ぼう',dekiru:'遊べる',ba:'遊べば',reru:'遊ばれる',saseru:'遊ばせる',meiro:'遊べ',saserareru:'遊ばせられる'}},
+  {kanji:'感じる',reading:'かんじる',meaning:'느끼다',group:2,level:'N3',conj:{masu:'感じます',nai:'感じない',te:'感じて',ta:'感じた',you:'感じよう',dekiru:'感じられる',ba:'感じれば',reru:'感じられる',saseru:'感じさせる',meiro:'感じろ',saserareru:'感じさせられる'}},
+  {kanji:'受ける',reading:'うける',meaning:'받다',group:2,level:'N3',conj:{masu:'受けます',nai:'受けない',te:'受けて',ta:'受けた',you:'受けよう',dekiru:'受けられる',ba:'受ければ',reru:'受けられる',saseru:'受けさせる',meiro:'受けろ',saserareru:'受けさせられる'}},
+];
+
+const FORM_KEYS=['masu','nai','te','ta','you','dekiru','ba','reru','saseru','meiro','saserareru'];
+const FORM_LABELS={masu:'ます형',nai:'ない형',te:'て형',ta:'た형',you:'意志形',dekiru:'可能形',ba:'ば形',reru:'受身形',saseru:'使役形',meiro:'命令形',saserareru:'使役受身'};
+const FORMS={
+  masu:{label:'ます형',kr:'~합니다',stage:1},nai:{label:'ない형',kr:'~하지 않다',stage:1},
+  te:{label:'て형',kr:'~하고/해서',stage:1},ta:{label:'た형',kr:'~했다',stage:1},
+  you:{label:'의지형',kr:'~하자/~겠다',stage:2},dekiru:{label:'가능형',kr:'~할 수 있다',stage:2},
+  ba:{label:'ば형',kr:'~하면',stage:2},reru:{label:'수동형',kr:'~당하다',stage:3},
+  saseru:{label:'사역형',kr:'~시키다',stage:3},meiro:{label:'명령형',kr:'명령',stage:3},
+  saserareru:{label:'사역수동형',kr:'~하게 되다',stage:3},
+};
+const STAGE_LABEL={1:'1단계',2:'2단계',3:'3단계'};
+const STAGE_CLASS={1:'s1',2:'s2',3:'s3'};
+const GROUP_LABEL={1:'1그룹',2:'2그룹',3:'3그룹'};
+const GROUP_CLASS={1:'g1',2:'g2',3:'g3'};
+
+// ── STORAGE ──────────────────────────────────────────────────────
+const DB_KEY='verbmaster_v2';
+function loadDB(){try{return JSON.parse(localStorage.getItem(DB_KEY))||null;}catch{return null;}}
+function saveDB(a,opts){localStorage.setItem(DB_KEY,JSON.stringify(a));if(!(opts&&opts.skipSync))queueSync();}
+function getAllVerbs(){
+  const db=loadDB();
+  if(db&&db.length) return db;
+  return BUILTIN_VERBS.map(v=>({...v,stats:{total:0,correct:0,wrong:0}}));
+}
+function isComplete(v){return FORM_KEYS.every(k=>v.conj&&v.conj[k]);}
+
+// ── TAB ──────────────────────────────────────────────────────────
+function switchTab(id){
+  document.querySelectorAll('.page-wrap').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.top-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(id==='bank') renderBankTable();
+}
+
+// ── DAY ───────────────────────────────────────────────────────────
+const savedDay=localStorage.getItem('vm_day'), savedDate=localStorage.getItem('vm_date'), today=new Date().toDateString();
+let currentDay=1;
+if(savedDate===today&&savedDay){currentDay=parseInt(savedDay);}
+else if(savedDate&&savedDate!==today){currentDay=(parseInt(savedDay)||1)+1;localStorage.setItem('vm_day',currentDay);localStorage.setItem('vm_date',today);}
+else{localStorage.setItem('vm_day','1');localStorage.setItem('vm_date',today);}
+document.getElementById('day-badge').textContent='Day '+currentDay;
+
+// ── STUDY STATE ───────────────────────────────────────────────────
+const state={mode:'study',groups:[1,2,3],stages:[1],levels:['N5'],verbIdx:0,quizCorrect:0,quizWrong:0,quizTotal:0};
+
+function getFiltered(){return getAllVerbs().filter(v=>state.groups.includes(v.group)&&state.levels.includes(v.level));}
+function getDayVerbs(){const all=getFiltered();if(!all.length)return[];const off=((currentDay-1)*10)%all.length;return Array.from({length:Math.min(10,all.length)},(_,i)=>all[(off+i)%all.length]);}
+function getActiveForms(){return Object.entries(FORMS).filter(([k,v])=>state.stages.includes(v.stage));}
+
+function toggleChip(el,type){
+  const val=type==='group'?parseInt(el.dataset.val):el.dataset.val;
+  el.classList.toggle('active');
+  if(type==='group'){if(el.classList.contains('active'))state.groups.push(val);else state.groups=state.groups.filter(x=>x!==val);if(!state.groups.length){el.classList.add('active');state.groups.push(val);}}
+  else if(type==='stage'){const v=parseInt(el.dataset.val);if(el.classList.contains('active'))state.stages.push(v);else state.stages=state.stages.filter(x=>x!==v);if(!state.stages.length){el.classList.add('active');state.stages.push(v);}}
+  else{if(el.classList.contains('active'))state.levels.push(val);else state.levels=state.levels.filter(x=>x!==val);if(!state.levels.length){el.classList.add('active');state.levels.push(val);}}
+  state.verbIdx=0;
+  if(state.mode==='quiz'){state.quizCorrect=0;state.quizWrong=0;state.quizTotal=0;updateScore();initQuiz();}
+  updateSettingsSummary();
+  render();
+}
+function toggleSettings(){
+  document.getElementById('settings-card').classList.toggle('collapsed');
+}
+function updateSettingsSummary(){
+  const el=document.getElementById('settings-summary');if(!el)return;
+  const groupTxt=state.groups.length===3?'전체':state.groups.sort().map(g=>g+'그룹').join('·');
+  const stageTxt=state.stages.length===3?'전체':state.stages.sort().map(s=>s+'단계').join('·');
+  const levelTxt=state.levels.length===5?'전체':[...state.levels].sort().reverse().join('·');
+  el.innerHTML=`${groupTxt}<span class="sep">·</span>${stageTxt}<span class="sep">·</span>${levelTxt}`;
+}
+function setMode(m){
+  state.mode=m;state.verbIdx=0;state.quizCorrect=0;state.quizWrong=0;state.quizTotal=0;
+  document.querySelectorAll('.mode-btn').forEach((b,i)=>b.classList.toggle('active',['study','quiz'][i]===m));
+  document.getElementById('score-row').style.display=m==='quiz'?'flex':'none';
+  if(m==='quiz')initQuiz();
+  render();
+}
+function nextVerb(){const v=getDayVerbs();state.verbIdx=(state.verbIdx+1)%v.length;render();}
+function prevVerb(){const v=getDayVerbs();state.verbIdx=(state.verbIdx-1+v.length)%v.length;render();}
+
+// ── QUIZ ─────────────────────────────────────────────────────────
+let quiz={};
+function shuffle(a){return[...a].sort(()=>Math.random()-.5);}
+function initQuiz(){
+  const verbs=getDayVerbs(),forms=getActiveForms();
+  if(!verbs.length||!forms.length)return;
+  const queue=verbs.map(verb=>{const[fk]=forms[Math.floor(Math.random()*forms.length)];return{verb,formKey:fk};});
+  const shuffled=shuffle(queue);
+  quiz={queue:shuffled,wrongs:[],current:null,round:1,totalCorrect:0,totalWrong:0,done:false,roundTotal:shuffled.length,roundDone:0};
+  state.quizCorrect=0;state.quizWrong=0;state.quizTotal=0;
+  document.getElementById('round-badge').textContent='라운드 1';
+  updateScore();nextQuestion();
+}
+function nextQuestion(){
+  if(quiz.queue.length===0){
+    if(quiz.wrongs.length===0){quiz.done=true;render();return;}
+    quiz.round++;quiz.queue=shuffle(quiz.wrongs);quiz.wrongs=[];
+    quiz.roundTotal=quiz.queue.length;quiz.roundDone=0;
+    document.getElementById('round-badge').textContent='라운드 '+quiz.round;
+  }
+  quiz.current=quiz.queue.shift();render();
+}
+
+let currentQuiz=null;
+function renderStudy(verb){
+  const forms=getActiveForms(),verbs=getDayVerbs();
+  const dots=verbs.map((_,i)=>`<div class="dot ${i<state.verbIdx?'done':i===state.verbIdx?'active':''}"></div>`).join('');
+  const conjHTML=forms.map(([k,info])=>`<div class="conj-item"><div class="conj-label">${info.label}<span class="conj-stage ${STAGE_CLASS[info.stage]}">${STAGE_LABEL[info.stage]}</span></div><div class="conj-jp">${verb.conj[k]||'—'}</div><div class="conj-kr">${info.kr}</div></div>`).join('');
+  return `<div class="card"><div class="card-header"><div><div class="verb-main"><div class="verb-kanji">${verb.kanji}</div><div class="verb-reading">${verb.reading}</div></div><div class="verb-meaning">${verb.meaning}</div></div><div class="verb-meta"><span class="group-tag ${GROUP_CLASS[verb.group]}">${GROUP_LABEL[verb.group]} · ${verb.level}</span><div class="nav-dots">${dots}</div></div></div><div class="conj-grid">${conjHTML}</div></div>`;
+}
+
+function renderQuiz(){
+  const forms=getActiveForms();
+  if(!forms.length)return'<div class="empty"><div class="empty-big">⚙️</div>활용형 단계를 선택해 주세요</div>';
+  if(!quiz.current)return'<div class="empty"><div class="empty-big">⚙️</div>로딩 중...</div>';
+  if(quiz.done)return renderComplete();
+  const{verb,formKey}=quiz.current,formInfo=FORMS[formKey],correct=verb.conj[formKey];
+  // 보기 중복 제거: 정답과 같은 글자 + 이미 추가된 글자 모두 제외
+  const used=new Set([correct]);
+  const wrongs=[];
+  // 1차: 같은 동사의 다른 활용형
+  for(const k of shuffle(Object.keys(verb.conj))){
+    if(wrongs.length>=3)break;
+    const w=verb.conj[k];
+    if(!w||used.has(w))continue;
+    wrongs.push(w);used.add(w);
+  }
+  // 2차: 다른 동사의 같은 활용형
+  if(wrongs.length<3){
+    for(const v of shuffle(getAllVerbs())){
+      if(wrongs.length>=3)break;
+      if(v===verb)continue;
+      const w=v.conj?.[formKey];
+      if(!w||used.has(w))continue;
+      wrongs.push(w);used.add(w);
+    }
+  }
+  // 3차: 부족하면 아무 활용형이나
+  if(wrongs.length<3){
+    for(const v of shuffle(getAllVerbs())){
+      if(wrongs.length>=3)break;
+      for(const k of FORM_KEYS){
+        const w=v.conj?.[k];
+        if(!w||used.has(w))continue;
+        wrongs.push(w);used.add(w);break;
+      }
+    }
+  }
+  const choices=shuffle([correct,...wrongs.slice(0,3)]);
+  currentQuiz={correct,formKey,formInfo,verb};
+  const dotCount=Math.min(quiz.roundTotal,10);
+  const dots=Array.from({length:dotCount},(_,i)=>`<div class="dot ${i<quiz.roundDone?'done':i===quiz.roundDone?'active':''}"></div>`).join('');
+  const choicesHTML=choices.map((c,i)=>{const e=c.replace(/\\/g,'\\\\').replace(/'/g,"\\'");const safe=c.replace(/"/g,'&quot;');return`<button class="choice" data-value="${safe}" onclick="checkAnswer(this,'${e}')"><span class="choice-num">${i+1}</span>${c}</button>`;}).join('');
+  return`<div class="card"><div class="card-header"><div><div class="verb-main"><div class="verb-kanji">${verb.kanji}</div><div class="verb-reading">${verb.reading}</div></div><div class="verb-meaning">${verb.meaning}</div></div><div class="verb-meta"><span class="group-tag ${GROUP_CLASS[verb.group]}">${GROUP_LABEL[verb.group]} · ${verb.level}</span><div class="nav-dots">${dots}</div></div></div><div class="quiz-question"><div class="quiz-form-label">${formInfo.label}</div><div class="quiz-kr">${formInfo.kr}</div><div class="quiz-hint">위 동사의 ${formInfo.label}을 고르세요</div></div><div class="choices">${choicesHTML}</div><div class="quiz-result" id="quiz-result"></div></div>`;
+}
+
+function renderComplete(){
+  const acc=quiz.totalCorrect+quiz.totalWrong>0?Math.round(quiz.totalCorrect/(quiz.totalCorrect+quiz.totalWrong)*100):0;
+  return`<div class="card complete-card"><div class="complete-emoji">🎉</div><div class="complete-title">전부 맞혔어요!</div><div class="complete-sub">${quiz.round}라운드 만에 완료했어요.</div><div class="complete-stats"><div class="cstat green"><div class="cstat-val">${quiz.totalCorrect}</div><div class="cstat-label">정답</div></div><div class="cstat red"><div class="cstat-val">${quiz.totalWrong}</div><div class="cstat-label">오답</div></div><div class="cstat accent"><div class="cstat-val">${acc}%</div><div class="cstat-label">정확도</div></div></div><button class="nav-btn primary" onclick="initQuiz();render();" style="margin:0 auto;display:block;">다시 도전</button></div>`;
+}
+
+function checkAnswer(btn,chosen){
+  if(!currentQuiz)return;
+  const{correct,verb,formKey}=currentQuiz;
+  document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(b.dataset.value===correct)b.classList.add('correct');});
+  const res=document.getElementById('quiz-result');
+  const isCorrect=chosen===correct;
+  if(isCorrect){btn.classList.add('correct');res.textContent='정답! 👏';res.className='quiz-result correct';state.quizCorrect++;quiz.totalCorrect++;recordStat(verb,true);}
+  else{btn.classList.add('wrong');res.textContent=`오답. 정답은 ${correct}`;res.className='quiz-result wrong';state.quizWrong++;quiz.totalWrong++;quiz.wrongs.push({verb,formKey});recordStat(verb,false);}
+  state.quizTotal++;quiz.roundDone++;updateScore();
+  setTimeout(()=>nextQuestion(),isCorrect?900:2200);
+}
+
+function recordStat(verb,correct){
+  const db=getAllVerbs();
+  const idx=db.findIndex(v=>v.kanji===verb.kanji&&v.reading===verb.reading);
+  if(idx<0)return;
+  if(!db[idx].stats)db[idx].stats={total:0,correct:0,wrong:0};
+  db[idx].stats.total++;
+  if(correct)db[idx].stats.correct++;else db[idx].stats.wrong++;
+  saveDB(db);
+}
+function updateScore(){document.getElementById('score-c').textContent=state.quizCorrect;document.getElementById('score-w').textContent=state.quizWrong;document.getElementById('score-t').textContent=state.quizTotal;}
+
+function render(){
+  const verbs=getDayVerbs(),card=document.getElementById('main-card'),counter=document.getElementById('verb-counter'),navRow=document.getElementById('nav-row'),hint=document.getElementById('kbd-hint');
+  if(!verbs.length){card.innerHTML='<div class="card empty"><div class="empty-big">🔍</div>선택한 조건에 맞는 동사가 없어요.</div>';counter.textContent='';if(hint)hint.style.display='none';return;}
+  if(state.mode==='study'){navRow.style.display='flex';counter.textContent=`${state.verbIdx+1} / ${verbs.length}`;card.innerHTML=renderStudy(verbs[state.verbIdx]);if(hint){hint.style.display='block';hint.textContent='키보드: ← → 로 이동, Space 다음';}}
+  else{navRow.style.display='none';counter.textContent='';card.innerHTML=renderQuiz();if(hint){hint.style.display=(quiz&&quiz.done)?'none':'block';hint.textContent='키보드: 1 ~ 4 로 답 선택';}}
+}
+
+// ── BANK: FILE IMPORT ─────────────────────────────────────────────
+let parsedVerbs=[];
+function handleDrop(e){e.preventDefault();document.getElementById('upload-zone').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)processFile(f);}
+function handleFile(e){const f=e.target.files[0];if(f)processFile(f);}
+function processFile(f){const r=new FileReader();r.onload=e=>parseCSV(e.target.result);r.readAsText(f,'UTF-8');}
+
+function detectGroup(r){
+  if(!r)return 2;
+  // 3그룹: する, 〜する, くる/来る
+  if(r==='する'||r==='くる'||r==='来る')return 3;
+  if(r.length>=2&&(r.endsWith('する')))return 3;
+  // 2그룹: 〜i+る, 〜e+る (예외 일부 있지만 대부분 맞음)
+  const prev=r.slice(-2,-1),last=r.slice(-1);
+  if(last==='る'&&['い','き','し','ち','に','ひ','み','り','ぎ','じ','び','ぴ','え','け','せ','て','ね','へ','め','れ','げ','ぜ','で','べ','ぺ'].includes(prev))return 2;
+  return 1;
+}
+
+function parseCSV(text){
+  const level=document.getElementById('import-level').value;
+  const lines=text.split('\n').filter(l=>l.trim()&&!l.startsWith('#'));
+  parsedVerbs=[];
+  let skipped=0;
+  for(const line of lines){
+    const sep=line.includes('\t')?'\t':',';
+    const cols=line.split(sep).map(c=>c.trim().replace(/^"|"$/g,''));
+    if(cols.length<2)continue;
+    let kanji='',reading='',meaning='';
+    if(cols.length>=3){kanji=cols[0];reading=cols[1];meaning=cols[2];}
+    else if(cols[0].includes('（')||cols[0].includes('(')){const m=cols[0].match(/(.+?)[（(](.+?)[）)]/);if(m){kanji=m[1].trim();reading=m[2].trim();}meaning=cols[1]||'';}
+    else{kanji=cols[0];meaning=cols[1];reading='';}
+    if(!kanji||!meaning)continue;
+    // reading이 없으면 kanji가 전부 히라가나/카타카나일 때만 사용
+    if(!reading){
+      if(/^[ぁ-んァ-ヶー]+$/.test(kanji))reading=kanji;
+      else{skipped++;continue;}
+    }
+    // 동사 판별: reading의 마지막이 う단 + 히라가나만 포함
+    if(!/^[ぁ-んー]+$/.test(reading)){skipped++;continue;}
+    if(!['う','く','ぐ','す','つ','ぬ','ぶ','む','る'].includes(reading.slice(-1))){skipped++;continue;}
+    parsedVerbs.push({kanji,reading,meaning,group:detectGroup(reading),level,conj:{},stats:{total:0,correct:0,wrong:0}});
+  }
+  if(skipped>0)console.log(`동사가 아닌 항목 ${skipped}개를 건너뛰었어요.`);
+  renderPreview();
+}
+
+function reparseLevel(){const lv=document.getElementById('import-level').value;parsedVerbs.forEach(v=>v.level=lv);renderPreview();}
+
+function renderPreview(){
+  if(!parsedVerbs.length)return;
+  document.getElementById('preview-card').style.display='block';
+  const complete=parsedVerbs.filter(isComplete).length,incomplete=parsedVerbs.filter(v=>!isComplete(v));
+  document.getElementById('preview-stats').innerHTML=`<div class="stchip"><div class="stchip-val">${parsedVerbs.length}</div><div class="stchip-lbl">인식 동사</div></div><div class="stchip"><div class="stchip-val">${complete}</div><div class="stchip-lbl">활용 완성</div></div><div class="stchip" style="border-color:rgba(232,169,74,.3)"><div class="stchip-val" style="color:var(--amber)">${incomplete.length}</div><div class="stchip-lbl">AI 보완 필요</div></div>`;
+  const aiSec=document.getElementById('ai-fill-sec');
+  if(incomplete.length>0){
+    aiSec.style.display='block';
+    document.getElementById('ai-fill-rows').innerHTML=incomplete.slice(0,5).map(v=>`<div class="ai-item"><span style="font-family:'Noto Sans JP',sans-serif;font-size:14px;color:var(--text);min-width:80px">${v.kanji}</span><span style="flex:1;color:var(--text3)">${v.meaning}</span><span class="ais ais-p">활용형 없음</span></div>`).join('')+(incomplete.length>5?`<div style="font-size:12px;color:var(--text3);padding:4px 0">외 ${incomplete.length-5}개...</div>`:'');
+  }else aiSec.style.display='none';
+  document.getElementById('preview-tbody').innerHTML=parsedVerbs.map(v=>{
+    const filled=FORM_KEYS.filter(k=>v.conj[k]).length;
+    const dots=FORM_KEYS.map(k=>`<div class="fd ${v.conj[k]?'on':'off'}" title="${FORM_LABELS[k]}"></div>`).join('');
+    return`<tr><td class="tdjp">${v.kanji}</td><td style="font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--text3)">${v.reading}</td><td style="font-size:12px">${v.meaning}</td><td><span class="badge bg${v.group}">${v.group}그룹</span></td><td><div class="fdots">${dots}</div><div style="font-size:10px;color:var(--text3);margin-top:2px">${filled}/11</div></td><td><span class="badge ${filled===11?'bok':filled>0?'bpart':'bnone'}">${filled===11?'완성':filled>0?'부분':'없음'}</span></td></tr>`;
+  }).join('');
+}
+
+function clearPreview(){parsedVerbs=[];document.getElementById('preview-card').style.display='none';document.getElementById('csv-input').value='';}
+
+// ── AI FILL ──────────────────────────────────────────────────────
+async function runAiFill(){
+  const incomplete=parsedVerbs.filter(v=>!isComplete(v));
+  if(!incomplete.length)return;
+  document.querySelectorAll('.ais').forEach(el=>{el.className='ais ais-l';el.innerHTML='<span class="spinner"></span> 생성 중';});
+  // 5개씩 병렬 처리
+  const CONCURRENCY=5;
+  let failed=0;
+  for(let i=0;i<incomplete.length;i+=CONCURRENCY){
+    const batch=incomplete.slice(i,i+CONCURRENCY);
+    const results=await Promise.all(batch.map(v=>fetchConj(v.kanji,v.reading,v.group)));
+    results.forEach((conj,j)=>{if(conj)batch[j].conj=conj;else failed++;});
+  }
+  renderPreview();
+  if(failed>0)alert(`${failed}개 동사의 활용형 생성에 실패했어요. 다시 시도하거나 직접 입력해 주세요.`);
+}
+
+async function fetchConj(kanji,reading,group){
+  const prompt=`일본어 동사 「${kanji}」(${reading}, ${group}그룹)의 활용형을 JSON으로만 반환. 설명 없이 JSON만:
+{"masu":"","nai":"","te":"","ta":"","you":"","dekiru":"","ba":"","reru":"","saseru":"","meiro":"","saserareru":""}`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    return JSON.parse((data.content?.[0]?.text||'').replace(/```json|```/g,'').trim());
+  }catch(e){console.error('AI fail',kanji,e);return null;}
+}
+
+// ── CONFIRM MODAL ─────────────────────────────────────────────────
+let pendingVerbs=[];
+function openConfirm(){
+  const db=getAllVerbs(),existing=new Set(db.map(v=>v.kanji+v.reading));
+  const newV=parsedVerbs.filter(v=>!existing.has(v.kanji+v.reading));
+  const dupes=parsedVerbs.length-newV.length;
+  pendingVerbs=newV;
+  document.getElementById('modal-title').textContent=`${newV.length}개 동사를 추가할게요`;
+  document.getElementById('modal-sub').textContent=dupes>0?`중복 ${dupes}개는 건너뜁니다.`:'';
+  document.getElementById('modal-ok').style.display=newV.length?'':'none';
+  document.getElementById('modal-body').innerHTML=newV.length===0
+    ?'<div style="text-align:center;color:var(--text3);padding:20px">모두 이미 저장되어 있어요.</div>'
+    :`<table class="bt"><thead><tr><th>단어</th><th>읽기</th><th>뜻</th><th>레벨</th><th>활용</th></tr></thead><tbody>${newV.map(v=>{const f=FORM_KEYS.filter(k=>v.conj[k]).length;return`<tr><td class="tdjp">${v.kanji}</td><td style="font-family:'Noto Sans JP',sans-serif;font-size:12px">${v.reading}</td><td style="font-size:12px">${v.meaning}</td><td><span class="badge b${v.level.toLowerCase()}">${v.level}</span></td><td><span class="badge ${f===11?'bok':'bpart'}">${f}/11</span></td></tr>`;}).join('')}</tbody></table>`;
+  document.getElementById('confirm-overlay').classList.add('show');
+}
+function closeModal(){document.getElementById('confirm-overlay').classList.remove('show');}
+function doImport(){
+  const db=getAllVerbs(),existing=new Set(db.map(v=>v.kanji+v.reading));
+  saveDB([...db,...pendingVerbs.filter(v=>!existing.has(v.kanji+v.reading))]);
+  closeModal();clearPreview();renderBankTable();render();
+}
+
+// ── SINGLE ADD ────────────────────────────────────────────────────
+async function addSingle(){
+  const kanji=document.getElementById('add-kanji').value.trim();
+  const reading=document.getElementById('add-reading').value.trim();
+  const meaning=document.getElementById('add-meaning').value.trim();
+  const group=parseInt(document.getElementById('add-group').value);
+  const level=document.getElementById('add-level').value;
+  const status=document.getElementById('add-status');
+  if(!kanji||!meaning){status.textContent='한자와 뜻은 필수예요.';return;}
+  status.innerHTML='<span class="spinner"></span> AI 활용형 생성 중...';
+  const conj=await fetchConj(kanji,reading||kanji,group);
+  if(!conj){status.textContent='AI 생성 실패.';return;}
+  pendingVerbs=[{kanji,reading:reading||kanji,meaning,group,level,conj,stats:{total:0,correct:0,wrong:0}}];
+  document.getElementById('modal-title').textContent='이 동사를 추가할게요';
+  document.getElementById('modal-sub').textContent='AI가 생성한 활용형을 확인하세요.';
+  document.getElementById('modal-ok').style.display='';
+  document.getElementById('modal-body').innerHTML=`<table class="bt"><thead><tr><th>활용형</th><th>일본어</th></tr></thead><tbody>${FORM_KEYS.map(k=>`<tr><td style="color:var(--text3)">${FORM_LABELS[k]}</td><td style="font-family:'Noto Sans JP',sans-serif;font-size:15px">${conj[k]||'—'}</td></tr>`).join('')}</tbody></table>`;
+  document.getElementById('confirm-overlay').classList.add('show');
+  status.textContent='';
+}
+
+// ── BANK TABLE ────────────────────────────────────────────────────
+function renderBankTable(){
+  const db=getAllVerbs();
+  const q=document.getElementById('bank-search').value.toLowerCase();
+  const lv=document.getElementById('bank-lv').value;
+  const gr=document.getElementById('bank-gr').value;
+  const filtered=db.filter(v=>(!q||v.kanji.includes(q)||v.reading.includes(q)||v.meaning.includes(q))&&(!lv||v.level===lv)&&(!gr||String(v.group)===gr));
+  document.getElementById('bank-count').textContent=db.length;
+  const tbody=document.getElementById('bank-tbody');
+  if(!filtered.length){tbody.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text3)">동사가 없어요</td></tr>`;return;}
+  tbody.innerHTML=filtered.map(v=>{
+    const idx=db.indexOf(v);
+    const filled=FORM_KEYS.filter(k=>v.conj?.[k]).length;
+    const dots=FORM_KEYS.map(k=>`<div class="fd ${v.conj?.[k]?'on':'off'}"></div>`).join('');
+    const s=v.stats||{total:0,correct:0,wrong:0};
+    return`<tr><td class="tdjp">${v.kanji}</td><td style="font-family:'Noto Sans JP',sans-serif;font-size:11px;color:var(--text3)">${v.reading}</td><td style="font-size:12px">${v.meaning}</td><td><span class="badge bg${v.group}">${v.group}그룹</span> <span class="badge b${v.level.toLowerCase()}">${v.level}</span></td><td><div class="fdots">${dots}</div></td><td style="text-align:center;font-size:12px">${s.total||'—'}</td><td style="text-align:center;font-size:12px;color:var(--green)">${s.correct||'—'}</td><td style="text-align:center;font-size:12px;color:var(--red)">${s.wrong||'—'}</td><td><button class="btn danger" style="padding:4px 8px;font-size:11px" onclick="deleteVerb(${idx})">삭제</button></td></tr>`;
+  }).join('');
+}
+function deleteVerb(idx){const db=getAllVerbs();db.splice(idx,1);saveDB(db);renderBankTable();render();}
+function clearAllVerbs(){if(!confirm('저장된 동사를 전부 삭제할까요?\n(내장 동사로 초기화됩니다)'))return;localStorage.removeItem(DB_KEY);queueSync();renderBankTable();render();}
+
+// ── JSON ──────────────────────────────────────────────────────────
+function exportJSON(){const blob=new Blob([JSON.stringify(getAllVerbs(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='verbmaster_'+new Date().toISOString().slice(0,10)+'.json';a.click();}
+function importJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!Array.isArray(d))throw 0;saveDB(d);alert(`${d.length}개 불러왔어요.`);renderBankTable();render();}catch{alert('유효하지 않은 파일이에요.');}};r.readAsText(f);}
+
+// ── CODE GEN ──────────────────────────────────────────────────────
+function generateCode(){
+  const db=getAllVerbs();if(!db.length){alert('동사가 없어요.');return;}
+  const code=`const BUILTIN_VERBS=[\n${db.map(v=>{const c=FORM_KEYS.map(k=>`${k}:'${(v.conj?.[k]||'').replace(/'/g,"\\'")}'`).join(',');return`  {kanji:'${v.kanji}',reading:'${v.reading}',meaning:'${v.meaning}',group:${v.group},level:'${v.level}',conj:{${c}}},`;}).join('\n')}\n];`;
+  const out=document.getElementById('code-output');out.value=code;out.style.display='block';document.getElementById('copy-btn').style.display='';
+}
+function copyCode(){navigator.clipboard.writeText(document.getElementById('code-output').value).then(()=>{const b=document.getElementById('copy-btn');b.textContent='복사됨 ✓';b.style.color='var(--green)';setTimeout(()=>{b.textContent='복사';b.style.color='';},2000);});}
+
+// ── KEYBOARD ──────────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  // 입력 중이거나 모달 열려 있으면 무시
+  if(e.target.matches('input,textarea,select'))return;
+  if(document.getElementById('confirm-overlay').classList.contains('show'))return;
+  if(document.getElementById('sync-overlay').classList.contains('show'))return;
+  // 학습 탭이 활성일 때만
+  if(!document.getElementById('tab-study').classList.contains('active'))return;
+  if(state.mode==='study'){
+    if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();nextVerb();}
+    else if(e.key==='ArrowLeft'){e.preventDefault();prevVerb();}
+  }else if(state.mode==='quiz'){
+    if(['1','2','3','4'].includes(e.key)){
+      const choices=document.querySelectorAll('.choice:not(:disabled)');
+      const idx=parseInt(e.key)-1;
+      if(choices[idx])choices[idx].click();
+    }
+  }
+});
+
+// ── GITHUB SYNC ───────────────────────────────────────────────────
+const SYNC_KEY='vm_sync_cfg';
+let syncCfg=null,syncSHA=null,syncQueued=false,syncing=false,syncDirty=false;
+
+function loadSyncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||null;}catch{return null;}}
+function setSyncStatus(state,text){
+  const ind=document.getElementById('sync-indicator'),txt=document.getElementById('sync-text');
+  if(!ind)return;
+  ind.classList.remove('ok','syncing','error');
+  if(state)ind.classList.add(state);
+  if(txt)txt.textContent=text||(state==='ok'?'동기화':state==='syncing'?'동기화 중':state==='error'?'오류':'설정');
+}
+function openSyncModal(){
+  const cfg=loadSyncCfg()||{};
+  document.getElementById('sync-owner').value=cfg.owner||'';
+  document.getElementById('sync-repo').value=cfg.repo||'';
+  document.getElementById('sync-path').value=cfg.path||'verbs.json';
+  document.getElementById('sync-branch').value=cfg.branch||'main';
+  document.getElementById('sync-token').value=cfg.token||'';
+  document.getElementById('sync-status').className='sync-status';
+  document.getElementById('sync-disable-btn').style.display=cfg.token?'':'none';
+  document.getElementById('sync-overlay').classList.add('show');
+}
+function closeSyncModal(){document.getElementById('sync-overlay').classList.remove('show');}
+function showSyncStatus(kind,msg){
+  const el=document.getElementById('sync-status');
+  el.className='sync-status show '+kind;el.textContent=msg;
+}
+async function saveSyncSettings(){
+  const cfg={
+    owner:document.getElementById('sync-owner').value.trim(),
+    repo:document.getElementById('sync-repo').value.trim(),
+    path:document.getElementById('sync-path').value.trim()||'verbs.json',
+    branch:document.getElementById('sync-branch').value.trim()||'main',
+    token:document.getElementById('sync-token').value.trim()
+  };
+  if(!cfg.owner||!cfg.repo||!cfg.token){showSyncStatus('error','사용자명, repo, 토큰은 필수입니다.');return;}
+  showSyncStatus('','연결 중...');
+  // 테스트 fetch
+  const result=await ghFetch(cfg);
+  if(!result.ok){showSyncStatus('error','연결 실패: '+result.error);return;}
+  localStorage.setItem(SYNC_KEY,JSON.stringify(cfg));
+  syncCfg=cfg;syncSHA=result.sha;
+  // 서버 데이터가 있으면 머지
+  if(result.data&&Array.isArray(result.data)&&result.data.length){
+    const local=loadDB()||[];
+    const merged=mergeVerbs(local,result.data);
+    saveDB(merged,{skipSync:true});
+    showSyncStatus('ok',`연결 완료. 서버 ${result.data.length}개, 로컬 ${local.length}개 → 머지 ${merged.length}개`);
+  }else{
+    showSyncStatus('ok','연결 완료. 첫 저장을 기다리는 중...');
+    // 로컬 데이터를 서버로 푸시
+    queueSync();
+  }
+  setSyncStatus('ok','동기화');
+  setTimeout(()=>{closeSyncModal();renderBankTable();render();},1500);
+}
+function disableSync(){
+  if(!confirm('동기화를 비활성화할까요? 토큰이 이 기기에서 삭제됩니다.'))return;
+  localStorage.removeItem(SYNC_KEY);
+  syncCfg=null;syncSHA=null;
+  setSyncStatus('','설정');
+  closeSyncModal();
+}
+// repo의 파일 GET
+async function ghFetch(cfg){
+  try{
+    const url=`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.path)}?ref=${cfg.branch}`;
+    const res=await fetch(url,{headers:{'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json'}});
+    if(res.status===404)return{ok:true,sha:null,data:null};// 파일 없음 — 첫 저장
+    if(!res.ok){const t=await res.text();return{ok:false,error:`${res.status} ${t.slice(0,80)}`};}
+    const json=await res.json();
+    let data=null;
+    if(json.content){
+      // base64 → utf-8 (한자 안전하게)
+      const bin=atob(json.content.replace(/\n/g,''));
+      const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+      const text=new TextDecoder('utf-8').decode(bytes);
+      try{data=JSON.parse(text);}catch{data=null;}
+    }
+    return{ok:true,sha:json.sha,data};
+  }catch(e){return{ok:false,error:e.message};}
+}
+// repo의 파일 PUT
+async function ghPut(cfg,data,sha){
+  try{
+    const text=JSON.stringify(data,null,2);
+    // utf-8 → base64 (한자 안전하게)
+    const bytes=new TextEncoder().encode(text);
+    let bin='';bytes.forEach(b=>{bin+=String.fromCharCode(b);});
+    const content=btoa(bin);
+    const url=`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.path)}`;
+    const body={message:'sync from verb-master '+new Date().toISOString().slice(0,19),content,branch:cfg.branch};
+    if(sha)body.sha=sha;
+    const res=await fetch(url,{method:'PUT',headers:{'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!res.ok){const t=await res.text();return{ok:false,status:res.status,error:t.slice(0,100)};}
+    const json=await res.json();
+    return{ok:true,sha:json.content.sha};
+  }catch(e){return{ok:false,error:e.message};}
+}
+// 두 동사 배열 머지: 같은 kanji+reading은 stats 합산, 더 채워진 conj 유지
+function mergeVerbs(a,b){
+  const map=new Map();
+  for(const v of a)map.set(v.kanji+'|'+v.reading,JSON.parse(JSON.stringify(v)));
+  for(const v of b){
+    const k=v.kanji+'|'+v.reading,e=map.get(k);
+    if(!e){map.set(k,JSON.parse(JSON.stringify(v)));continue;}
+    // stats 합산
+    const sa=e.stats||{total:0,correct:0,wrong:0},sb=v.stats||{total:0,correct:0,wrong:0};
+    e.stats={total:(sa.total||0)+(sb.total||0),correct:(sa.correct||0)+(sb.correct||0),wrong:(sa.wrong||0)+(sb.wrong||0)};
+    // conj는 더 채워진 쪽 유지
+    const ea=Object.values(e.conj||{}).filter(x=>x).length,eb=Object.values(v.conj||{}).filter(x=>x).length;
+    if(eb>ea)e.conj=v.conj;
+    // meaning, level, group은 b가 더 신선하다고 가정 (서버가 b면 마지막 변경)
+    if(v.meaning)e.meaning=v.meaning;
+    if(v.level)e.level=v.level;
+    if(v.group)e.group=v.group;
+  }
+  return [...map.values()];
+}
+// 디바운스된 sync 큐
+function queueSync(){
+  if(!syncCfg)return;
+  syncDirty=true;
+  if(syncQueued||syncing)return;
+  syncQueued=true;
+  setTimeout(runSync,800);
+}
+async function runSync(){
+  syncQueued=false;
+  if(!syncCfg||syncing)return;
+  if(!syncDirty)return;
+  syncing=true;syncDirty=false;
+  setSyncStatus('syncing','동기화 중');
+  const data=loadDB()||[];
+  let result=await ghPut(syncCfg,data,syncSHA);
+  if(!result.ok&&result.status===409){
+    // 충돌 — 다시 fetch 후 머지하고 재시도
+    const fresh=await ghFetch(syncCfg);
+    if(fresh.ok){
+      const merged=mergeVerbs(data,fresh.data||[]);
+      saveDB(merged,{skipSync:true});
+      syncSHA=fresh.sha;
+      result=await ghPut(syncCfg,merged,syncSHA);
+    }
+  }
+  syncing=false;
+  if(result.ok){syncSHA=result.sha;setSyncStatus('ok','동기화');}
+  else{setSyncStatus('error','오류');console.error('sync failed',result);syncDirty=true;}
+  // 동기화 도중 또 변경됐으면 한 번 더
+  if(syncDirty&&!syncQueued){syncQueued=true;setTimeout(runSync,1500);}
+}
+// 시작 시 서버 데이터 가져오기
+async function initialSync(){
+  if(!syncCfg)return;
+  setSyncStatus('syncing','불러오는 중');
+  const result=await ghFetch(syncCfg);
+  if(!result.ok){setSyncStatus('error','오류');console.error('initial sync failed',result);return;}
+  syncSHA=result.sha;
+  if(result.data&&Array.isArray(result.data)){
+    const local=loadDB()||[];
+    if(local.length===0){saveDB(result.data,{skipSync:true});}
+    else{
+      const merged=mergeVerbs(local,result.data);
+      saveDB(merged,{skipSync:true});
+      // 머지 결과가 서버와 다르면 푸시
+      if(JSON.stringify(merged)!==JSON.stringify(result.data))queueSync();
+    }
+  }
+  setSyncStatus('ok','동기화');
+  renderBankTable();render();
+}
+
+// ── THEME ─────────────────────────────────────────────────────────
+function applyTheme(theme){
+  if(theme==='light')document.documentElement.classList.add('light');
+  else document.documentElement.classList.remove('light');
+  localStorage.setItem('vm_theme',theme);
+}
+function toggleTheme(){
+  const cur=document.documentElement.classList.contains('light')?'light':'dark';
+  applyTheme(cur==='light'?'dark':'light');
+}
+// 초기 테마: 저장값 → 시스템 설정 → 다크 (기본)
+(function(){
+  const saved=localStorage.getItem('vm_theme');
+  if(saved){applyTheme(saved);return;}
+  const prefersLight=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches;
+  applyTheme(prefersLight?'light':'dark');
+})();
+
+// ── INIT ──────────────────────────────────────────────────────────
+updateSettingsSummary();
+syncCfg=loadSyncCfg();
+if(syncCfg){setSyncStatus('','대기');initialSync();}
+else{setSyncStatus('','설정');}
+render();
+</script>
+</body>
+</html>

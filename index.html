@@ -199,6 +199,22 @@ table.bt tr:hover td{background:var(--surface2);}
 .modal-sub{font-size:12px;color:var(--text3);margin-bottom:14px;}
 .modal-body{flex:1;overflow-y:auto;margin-bottom:14px;}
 .modal-footer{display:flex;gap:8px;justify-content:flex-end;}
+.sync-indicator{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;background:var(--surface);border:1px solid var(--border2);cursor:pointer;font-size:11px;color:var(--text2);transition:all .15s;user-select:none;}
+.sync-indicator:hover{border-color:var(--accent);color:var(--text);}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);transition:background .2s;}
+.sync-indicator.ok .sync-dot{background:var(--green);box-shadow:0 0 6px var(--green);}
+.sync-indicator.syncing .sync-dot{background:var(--amber);animation:pulse 1s infinite;}
+.sync-indicator.error .sync-dot{background:var(--red);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.form-row{margin-bottom:14px;}
+.form-label{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.form-input{width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:14px;font-family:inherit;}
+.form-input:focus{outline:none;border-color:var(--accent);}
+.form-hint{font-size:11px;color:var(--text3);margin-top:4px;}
+.sync-status{font-size:12px;padding:10px 12px;border-radius:var(--radius-sm);margin-top:6px;display:none;}
+.sync-status.show{display:block;}
+.sync-status.ok{background:var(--green-bg);color:var(--green);}
+.sync-status.error{background:var(--red-bg);color:var(--red);}
 @media(max-width:600px){
   .top-nav{padding:0 14px;}
   .top-logo{font-size:14px;margin-right:14px;}
@@ -233,6 +249,10 @@ table.bt tr:hover td{background:var(--surface2);}
   <span class="top-tab active" data-tab="study" onclick="switchTab('study')">학습</span>
   <span class="top-tab" data-tab="bank" onclick="switchTab('bank')">문제은행</span>
   <div class="top-right">
+    <span class="sync-indicator" id="sync-indicator" onclick="openSyncModal()" title="동기화 설정">
+      <span class="sync-dot" id="sync-dot"></span>
+      <span class="sync-text" id="sync-text">설정</span>
+    </span>
     <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" aria-label="테마 전환" title="테마 전환">
       <span class="theme-icon-dark">🌙</span>
       <span class="theme-icon-light">☀️</span>
@@ -415,6 +435,43 @@ table.bt tr:hover td{background:var(--surface2);}
   </div>
 </div>
 
+<!-- Sync Settings Modal -->
+<div class="overlay" id="sync-overlay">
+  <div class="modal">
+    <div class="modal-title">GitHub 동기화 설정</div>
+    <div class="modal-sub">repo의 verbs.json에 데이터를 저장합니다. 토큰은 이 기기에만 저장돼요.</div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label class="form-label">GitHub 사용자명</label>
+        <input class="form-input" id="sync-owner" placeholder="예: octocat">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Repository 이름</label>
+        <input class="form-input" id="sync-repo" placeholder="예: japanese-verb">
+      </div>
+      <div class="form-row">
+        <label class="form-label">파일 경로</label>
+        <input class="form-input" id="sync-path" placeholder="verbs.json" value="verbs.json">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Branch</label>
+        <input class="form-input" id="sync-branch" placeholder="main" value="main">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Personal Access Token</label>
+        <input class="form-input" id="sync-token" type="password" placeholder="github_pat_...">
+        <div class="form-hint">contents: read &amp; write 권한 필요</div>
+      </div>
+      <div class="sync-status" id="sync-status"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="disableSync()" id="sync-disable-btn" style="margin-right:auto">비활성화</button>
+      <button class="btn" onclick="closeSyncModal()">닫기</button>
+      <button class="btn primary" onclick="saveSyncSettings()">저장 & 연결</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ══════════════════════════════════════════════════════════════════
 // 동사 추가 가이드 — BUILTIN_VERBS 에 아래 형식으로 추가:
@@ -471,7 +528,7 @@ const GROUP_CLASS={1:'g1',2:'g2',3:'g3'};
 // ── STORAGE ──────────────────────────────────────────────────────
 const DB_KEY='verbmaster_v2';
 function loadDB(){try{return JSON.parse(localStorage.getItem(DB_KEY))||null;}catch{return null;}}
-function saveDB(a){localStorage.setItem(DB_KEY,JSON.stringify(a));}
+function saveDB(a,opts){localStorage.setItem(DB_KEY,JSON.stringify(a));if(!(opts&&opts.skipSync))queueSync();}
 function getAllVerbs(){
   const db=loadDB();
   if(db&&db.length) return db;
@@ -799,7 +856,7 @@ function renderBankTable(){
   }).join('');
 }
 function deleteVerb(idx){const db=getAllVerbs();db.splice(idx,1);saveDB(db);renderBankTable();render();}
-function clearAllVerbs(){if(!confirm('저장된 동사를 전부 삭제할까요?\n(내장 동사로 초기화됩니다)'))return;localStorage.removeItem(DB_KEY);renderBankTable();render();}
+function clearAllVerbs(){if(!confirm('저장된 동사를 전부 삭제할까요?\n(내장 동사로 초기화됩니다)'))return;localStorage.removeItem(DB_KEY);queueSync();renderBankTable();render();}
 
 // ── JSON ──────────────────────────────────────────────────────────
 function exportJSON(){const blob=new Blob([JSON.stringify(getAllVerbs(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='verbmaster_'+new Date().toISOString().slice(0,10)+'.json';a.click();}
@@ -818,6 +875,7 @@ document.addEventListener('keydown',e=>{
   // 입력 중이거나 모달 열려 있으면 무시
   if(e.target.matches('input,textarea,select'))return;
   if(document.getElementById('confirm-overlay').classList.contains('show'))return;
+  if(document.getElementById('sync-overlay').classList.contains('show'))return;
   // 학습 탭이 활성일 때만
   if(!document.getElementById('tab-study').classList.contains('active'))return;
   if(state.mode==='study'){
@@ -831,6 +889,179 @@ document.addEventListener('keydown',e=>{
     }
   }
 });
+
+// ── GITHUB SYNC ───────────────────────────────────────────────────
+const SYNC_KEY='vm_sync_cfg';
+let syncCfg=null,syncSHA=null,syncQueued=false,syncing=false,syncDirty=false;
+
+function loadSyncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||null;}catch{return null;}}
+function setSyncStatus(state,text){
+  const ind=document.getElementById('sync-indicator'),txt=document.getElementById('sync-text');
+  if(!ind)return;
+  ind.classList.remove('ok','syncing','error');
+  if(state)ind.classList.add(state);
+  if(txt)txt.textContent=text||(state==='ok'?'동기화':state==='syncing'?'동기화 중':state==='error'?'오류':'설정');
+}
+function openSyncModal(){
+  const cfg=loadSyncCfg()||{};
+  document.getElementById('sync-owner').value=cfg.owner||'';
+  document.getElementById('sync-repo').value=cfg.repo||'';
+  document.getElementById('sync-path').value=cfg.path||'verbs.json';
+  document.getElementById('sync-branch').value=cfg.branch||'main';
+  document.getElementById('sync-token').value=cfg.token||'';
+  document.getElementById('sync-status').className='sync-status';
+  document.getElementById('sync-disable-btn').style.display=cfg.token?'':'none';
+  document.getElementById('sync-overlay').classList.add('show');
+}
+function closeSyncModal(){document.getElementById('sync-overlay').classList.remove('show');}
+function showSyncStatus(kind,msg){
+  const el=document.getElementById('sync-status');
+  el.className='sync-status show '+kind;el.textContent=msg;
+}
+async function saveSyncSettings(){
+  const cfg={
+    owner:document.getElementById('sync-owner').value.trim(),
+    repo:document.getElementById('sync-repo').value.trim(),
+    path:document.getElementById('sync-path').value.trim()||'verbs.json',
+    branch:document.getElementById('sync-branch').value.trim()||'main',
+    token:document.getElementById('sync-token').value.trim()
+  };
+  if(!cfg.owner||!cfg.repo||!cfg.token){showSyncStatus('error','사용자명, repo, 토큰은 필수입니다.');return;}
+  showSyncStatus('','연결 중...');
+  // 테스트 fetch
+  const result=await ghFetch(cfg);
+  if(!result.ok){showSyncStatus('error','연결 실패: '+result.error);return;}
+  localStorage.setItem(SYNC_KEY,JSON.stringify(cfg));
+  syncCfg=cfg;syncSHA=result.sha;
+  // 서버 데이터가 있으면 머지
+  if(result.data&&Array.isArray(result.data)&&result.data.length){
+    const local=loadDB()||[];
+    const merged=mergeVerbs(local,result.data);
+    saveDB(merged,{skipSync:true});
+    showSyncStatus('ok',`연결 완료. 서버 ${result.data.length}개, 로컬 ${local.length}개 → 머지 ${merged.length}개`);
+  }else{
+    showSyncStatus('ok','연결 완료. 첫 저장을 기다리는 중...');
+    // 로컬 데이터를 서버로 푸시
+    queueSync();
+  }
+  setSyncStatus('ok','동기화');
+  setTimeout(()=>{closeSyncModal();renderBankTable();render();},1500);
+}
+function disableSync(){
+  if(!confirm('동기화를 비활성화할까요? 토큰이 이 기기에서 삭제됩니다.'))return;
+  localStorage.removeItem(SYNC_KEY);
+  syncCfg=null;syncSHA=null;
+  setSyncStatus('','설정');
+  closeSyncModal();
+}
+// repo의 파일 GET
+async function ghFetch(cfg){
+  try{
+    const url=`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.path)}?ref=${cfg.branch}`;
+    const res=await fetch(url,{headers:{'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json'}});
+    if(res.status===404)return{ok:true,sha:null,data:null};// 파일 없음 — 첫 저장
+    if(!res.ok){const t=await res.text();return{ok:false,error:`${res.status} ${t.slice(0,80)}`};}
+    const json=await res.json();
+    let data=null;
+    if(json.content){
+      // base64 → utf-8 (한자 안전하게)
+      const bin=atob(json.content.replace(/\n/g,''));
+      const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+      const text=new TextDecoder('utf-8').decode(bytes);
+      try{data=JSON.parse(text);}catch{data=null;}
+    }
+    return{ok:true,sha:json.sha,data};
+  }catch(e){return{ok:false,error:e.message};}
+}
+// repo의 파일 PUT
+async function ghPut(cfg,data,sha){
+  try{
+    const text=JSON.stringify(data,null,2);
+    // utf-8 → base64 (한자 안전하게)
+    const bytes=new TextEncoder().encode(text);
+    let bin='';bytes.forEach(b=>{bin+=String.fromCharCode(b);});
+    const content=btoa(bin);
+    const url=`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.path)}`;
+    const body={message:'sync from verb-master '+new Date().toISOString().slice(0,19),content,branch:cfg.branch};
+    if(sha)body.sha=sha;
+    const res=await fetch(url,{method:'PUT',headers:{'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!res.ok){const t=await res.text();return{ok:false,status:res.status,error:t.slice(0,100)};}
+    const json=await res.json();
+    return{ok:true,sha:json.content.sha};
+  }catch(e){return{ok:false,error:e.message};}
+}
+// 두 동사 배열 머지: 같은 kanji+reading은 stats 합산, 더 채워진 conj 유지
+function mergeVerbs(a,b){
+  const map=new Map();
+  for(const v of a)map.set(v.kanji+'|'+v.reading,JSON.parse(JSON.stringify(v)));
+  for(const v of b){
+    const k=v.kanji+'|'+v.reading,e=map.get(k);
+    if(!e){map.set(k,JSON.parse(JSON.stringify(v)));continue;}
+    // stats 합산
+    const sa=e.stats||{total:0,correct:0,wrong:0},sb=v.stats||{total:0,correct:0,wrong:0};
+    e.stats={total:(sa.total||0)+(sb.total||0),correct:(sa.correct||0)+(sb.correct||0),wrong:(sa.wrong||0)+(sb.wrong||0)};
+    // conj는 더 채워진 쪽 유지
+    const ea=Object.values(e.conj||{}).filter(x=>x).length,eb=Object.values(v.conj||{}).filter(x=>x).length;
+    if(eb>ea)e.conj=v.conj;
+    // meaning, level, group은 b가 더 신선하다고 가정 (서버가 b면 마지막 변경)
+    if(v.meaning)e.meaning=v.meaning;
+    if(v.level)e.level=v.level;
+    if(v.group)e.group=v.group;
+  }
+  return [...map.values()];
+}
+// 디바운스된 sync 큐
+function queueSync(){
+  if(!syncCfg)return;
+  syncDirty=true;
+  if(syncQueued||syncing)return;
+  syncQueued=true;
+  setTimeout(runSync,800);
+}
+async function runSync(){
+  syncQueued=false;
+  if(!syncCfg||syncing)return;
+  if(!syncDirty)return;
+  syncing=true;syncDirty=false;
+  setSyncStatus('syncing','동기화 중');
+  const data=loadDB()||[];
+  let result=await ghPut(syncCfg,data,syncSHA);
+  if(!result.ok&&result.status===409){
+    // 충돌 — 다시 fetch 후 머지하고 재시도
+    const fresh=await ghFetch(syncCfg);
+    if(fresh.ok){
+      const merged=mergeVerbs(data,fresh.data||[]);
+      saveDB(merged,{skipSync:true});
+      syncSHA=fresh.sha;
+      result=await ghPut(syncCfg,merged,syncSHA);
+    }
+  }
+  syncing=false;
+  if(result.ok){syncSHA=result.sha;setSyncStatus('ok','동기화');}
+  else{setSyncStatus('error','오류');console.error('sync failed',result);syncDirty=true;}
+  // 동기화 도중 또 변경됐으면 한 번 더
+  if(syncDirty&&!syncQueued){syncQueued=true;setTimeout(runSync,1500);}
+}
+// 시작 시 서버 데이터 가져오기
+async function initialSync(){
+  if(!syncCfg)return;
+  setSyncStatus('syncing','불러오는 중');
+  const result=await ghFetch(syncCfg);
+  if(!result.ok){setSyncStatus('error','오류');console.error('initial sync failed',result);return;}
+  syncSHA=result.sha;
+  if(result.data&&Array.isArray(result.data)){
+    const local=loadDB()||[];
+    if(local.length===0){saveDB(result.data,{skipSync:true});}
+    else{
+      const merged=mergeVerbs(local,result.data);
+      saveDB(merged,{skipSync:true});
+      // 머지 결과가 서버와 다르면 푸시
+      if(JSON.stringify(merged)!==JSON.stringify(result.data))queueSync();
+    }
+  }
+  setSyncStatus('ok','동기화');
+  renderBankTable();render();
+}
 
 // ── THEME ─────────────────────────────────────────────────────────
 function applyTheme(theme){
@@ -852,6 +1083,9 @@ function toggleTheme(){
 
 // ── INIT ──────────────────────────────────────────────────────────
 updateSettingsSummary();
+syncCfg=loadSyncCfg();
+if(syncCfg){setSyncStatus('','대기');initialSync();}
+else{setSyncStatus('','설정');}
 render();
 </script>
 </body>
